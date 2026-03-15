@@ -1,5 +1,6 @@
 import TodoDate from "./components/TodoDate.jsx";
 import ItemList from "./components/ItemList.jsx";
+import History from "./components/History.jsx";
 import { AppStateProvider } from "./AppContext.jsx";
 
 function App() {
@@ -7,6 +8,7 @@ function App() {
 		<AppStateProvider>
 			<TodoDate />
 			<ItemList />
+			<History />
 		</AppStateProvider>
 	);
 }

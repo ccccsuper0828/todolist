@@ -1,6 +1,6 @@
 import { createContext, useContext, useReducer } from "react";
 import { loadState, saveState } from "./local-storage.js";
-import { format } from "date-fns";
+import { format, parseISO, isToday, isYesterday } from "date-fns";
 
 export const AppContext = createContext();
 
@@ -49,7 +49,19 @@ const appStateReducer = (state, action) => {
 				}
 				return i;
 			});
-			const newState = { ...state, items: newItems };
+			
+			// Add to history when item is completed
+			const completedItem = newItems.find(i => i.key === action.item.key && i.status === "completed");
+			let newHistory = state.history || [];
+			
+			if (completedItem && !newHistory.find(h => h.key === completedItem.key)) {
+				newHistory = [...newHistory, {
+					...completedItem,
+					completedAt: new Date().toISOString()
+				}];
+			}
+			
+			const newState = { ...state, items: newItems, history: newHistory };
 			saveState(newState);
 			return newState;
 		}
@@ -89,6 +101,7 @@ export function AppStateProvider({ children }) {
 
 		initialState = {
 			items: [],
+			history: [],
 			date: {
 				day: format(nd, "dd"),
 				dayDisplay: format(nd, "d"),
