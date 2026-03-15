@@ -1,6 +1,7 @@
-import { createContext, useContext, useReducer } from "react";
+import { createContext, useContext, useReducer, useEffect } from "react";
 import { loadState, saveState } from "./local-storage.js";
 import { format } from "date-fns";
+import { loadHistory, saveDailySnapshot } from "./history-storage.js";
 
 export const AppContext = createContext();
 
@@ -20,6 +21,11 @@ export function useItems() {
 	const completed = items.filter((item) => item.status === "completed");
 
 	return { pending, paused, completed };
+}
+
+export function useHistory() {
+	const { history } = useAppState();
+	return history || [];
 }
 
 const appStateReducer = (state, action) => {
@@ -76,6 +82,9 @@ const appStateReducer = (state, action) => {
 			saveState(newState);
 			return newState;
 		}
+		case "LOAD_HISTORY": {
+			return { ...state, history: action.history };
+		}
 		default:
 			return state;
 	}
@@ -83,6 +92,7 @@ const appStateReducer = (state, action) => {
 
 export function AppStateProvider({ children }) {
 	let initialState = loadState();
+	const initialHistory = loadHistory();
 
 	if (initialState === undefined) {
 		let nd = new Date();
@@ -100,9 +110,27 @@ export function AppStateProvider({ children }) {
 		};
 	}
 
+	initialState.history = initialHistory;
+
 	saveState(initialState);
 
-	const value = useReducer(appStateReducer, initialState);
+	const [state, dispatch] = useReducer(appStateReducer, initialState);
+
+	useEffect(() => {
+		const history = loadHistory();
+		if (history.length > 0) {
+			dispatch({ type: "LOAD_HISTORY", history });
+		}
+	}, []);
+
+	useEffect(() => {
+		if (state.items.length > 0) {
+			const history = saveDailySnapshot(state.items, state.date);
+			dispatch({ type: "LOAD_HISTORY", history });
+		}
+	}, [state.items]);
+
+	const value = [state, dispatch];
 	return (
 		<div className="App">
 			<AppContext.Provider value={value}>{children}</AppContext.Provider>
