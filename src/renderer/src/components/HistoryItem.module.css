@@ -1,0 +1,101 @@
+.historyItem {
+	margin-bottom: 10px;
+	border-radius: 3px;
+	overflow: hidden;
+}
+
+.header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 15px 20px;
+	background: var(--item-color);
+	cursor: pointer;
+	transition: opacity 0.2s;
+
+	&:hover {
+		opacity: 0.9;
+	}
+}
+
+.dateSection {
+	display: flex;
+	flex-direction: column;
+}
+
+.date {
+	font-size: var(--item-font-size);
+	font-weight: bold;
+	color: var(--font-color);
+}
+
+.weekday {
+	font-size: 0.8em;
+	opacity: 0.7;
+	color: var(--font-color);
+}
+
+.stats {
+	display: flex;
+	gap: 10px;
+	font-size: 0.8em;
+}
+
+.completed {
+	color: var(--green);
+}
+
+.pending {
+	color: var(--yellow);
+}
+
+.paused {
+	color: var(--red);
+}
+
+.details {
+	padding: 10px 20px;
+	background: var(--bg);
+}
+
+.item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 10px;
+	margin-bottom: 5px;
+	border-radius: 3px;
+	font-size: 0.9em;
+
+	&.completed {
+		opacity: 0.7;
+		.itemStatus {
+			color: var(--green);
+		}
+	}
+
+	&.pending {
+		.itemStatus {
+			color: var(--yellow);
+		}
+	}
+
+	&.paused {
+		.itemStatus {
+			color: var(--red);
+		}
+	}
+}
+
+.itemText {
+	color: var(--font-color);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 70%;
+}
+
+.itemStatus {
+	font-size: 0.8em;
+	text-transform: capitalize;
+}
